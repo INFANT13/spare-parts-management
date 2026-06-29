@@ -1,0 +1,26 @@
+# Maven build targets
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+*.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+logs/
+
+# H2 database files (in-memory, not needed)
+*.db
+*.mv.db
+*.trace.db
+
+# Environment/secrets — never commit passwords
+# (Update application.properties before committing if it has real credentials)

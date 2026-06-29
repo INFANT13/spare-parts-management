@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Spare Parts Management System</title>
+    
+    <!-- CSS Dependencies -->
+    <link rel="stylesheet" href="/css/styles.css">
+    
+    <!-- Icons and Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ChartJS for Dashboard Visuals -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+                <span class="brand-name">AutoSpares Pro</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" data-tab="inventory" id="nav-inventory">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Inventory</span>
+                </a>
+                <a class="nav-item" data-tab="orders" id="nav-orders">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Sales & Orders</span>
+                </a>
+                <a class="nav-item" data-tab="suppliers" id="nav-suppliers">
+                    <i class="fa-solid fa-truck-field"></i>
+                    <span>Suppliers</span>
+                </a>
+                <a class="nav-item" data-tab="categories" id="nav-categories">
+                    <i class="fa-solid fa-tags"></i>
+                    <span>Categories</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-avatar">AD</div>
+                <div class="user-info">
+                    <p class="user-name">Admin Dashboard</p>
+                    <p class="user-role">System Manager</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <main class="main-wrapper">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="page-title-area">
+                    <h1 id="current-tab-title">Dashboard</h1>
+                    <p id="current-tab-desc">Overview of your spare parts business statistics and trends.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btn-quick-order">
+                        <i class="fa-solid fa-plus"></i> New Sale Order
+                    </button>
+                    <button class="btn btn-secondary" id="btn-quick-part">
+                        <i class="fa-solid fa-box-open"></i> Add Spare Part
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content Panels -->
+            <div class="content-body">
+
+                <!-- 1. DASHBOARD TAB -->
+                <section class="tab-content active" id="tab-dashboard">
+                    <!-- Stats Cards Grid -->
+                    <div class="dashboard-grid">
+                        <div class="stat-card primary">
+                            <div class="stat-data">
+                                <h3>Total Spare Parts</h3>
+                                <div class="value" id="stat-total-parts">0</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card danger">
+                            <div class="stat-data">
+                                <h3>Low Stock Items</h3>
+                                <div class="value" id="stat-low-stock">0</div>
+                            </div>
+                            <div class="stat-icon" id="stat-low-stock-icon">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-data">
+                                <h3>Total Revenue</h3>
+                                <div class="value" id="stat-revenue">$0.00</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fa-solid fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-data">
+                                <h3>Sales Orders</h3>
+                                <div class="value" id="stat-total-orders">0</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Charts -->
+                    <div class="analytics-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h2>Stock Valuation & Category Breakdown</h2>
+                                <i class="fa-solid fa-chart-simple text-muted"></i>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h2>Sales Summary</h2>
+                                <i class="fa-solid fa-chart-pie text-muted"></i>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="revenuePieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Panel -->
+                    <div class="recent-activity-panel">
+                        <!-- Recent Low Stock Items -->
+                        <div class="table-card" style="margin-bottom: 0;">
+                            <div class="table-header">
+                                <h2>Low Stock Alerts</h2>
+                                <span class="badge badge-danger" id="badge-low-stock-count">0 Alerts</span>
+                            </div>
+                            <div class="responsive-table">
+                                <table class="table" id="dashboard-low-stock-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Part No.</th>
+                                            <th>Name</th>
+                                            <th>Stock</th>
+                                            <th>Threshold</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic low stock content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Recent Sales -->
+                        <div class="table-card" style="margin-bottom: 0;">
+                            <div class="table-header">
+                                <h2>Recent Orders</h2>
+                            </div>
+                            <div class="responsive-table">
+                                <table class="table" id="dashboard-recent-orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Total</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic recent orders content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. INVENTORY TAB -->
+                <section class="tab-content" id="tab-inventory">
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h2>Spare Parts Stock Ledger</h2>
+                            <div class="table-filters">
+                                <div class="search-input-wrapper">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="inventory-search" class="form-control" placeholder="Search by name, part no, vehicle...">
+                                </div>
+                                <select id="filter-category" class="form-control" style="width: 180px;">
+                                    <option value="">All Categories</option>
+                                    <!-- Dynamic Categories -->
+                                </select>
+                                <select id="filter-stock" class="form-control" style="width: 160px;">
+                                    <option value="all">All Stock Status</option>
+                                    <option value="low">Low Stock</option>
+                                    <option value="out">Out of Stock</option>
+                                </select>
+                                <button class="btn btn-primary" id="btn-add-part">
+                                    <i class="fa-solid fa-plus"></i> Add Part
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="responsive-table">
+                            <table class="table" id="inventory-table">
+                                <thead>
+                                    <tr>
+                                        <th>Part No.</th>
+                                        <th>Part Name</th>
+                                        <th>Category</th>
+                                        <th>Stock Qty</th>
+                                        <th>Price</th>
+                                        <th>Compatibility</th>
+                                        <th>Supplier</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic Inventory items -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. ORDERS & SALES TAB -->
+                <section class="tab-content" id="tab-orders">
+                    <div class="sales-layout">
+                        <!-- Sales Invoice Form -->
+                        <div class="table-card" style="margin-bottom: 0;">
+                            <div class="table-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                                <h2>Checkout Sale Invoice</h2>
+                            </div>
+                            
+                            <form id="order-form" style="margin-top: 20px;">
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label for="order-customer-name">Customer Name *</label>
+                                        <input type="text" id="order-customer-name" class="form-control" placeholder="e.g. David Miller" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="order-customer-phone">Customer Phone</label>
+                                        <input type="text" id="order-customer-phone" class="form-control" placeholder="e.g. +1-555-0182">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group" style="margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                                    <label>Add Spare Parts to Order</label>
+                                    <div class="grid-3" style="align-items: flex-end; gap: 12px; grid-template-columns: 2fr 1fr 1fr;">
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label for="checkout-part-select" style="font-size: 0.75rem;">Select Part</label>
+                                            <select id="checkout-part-select" class="form-control">
+                                                <option value="">Select a part...</option>
+                                                <!-- Dynamic list from backend -->
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label for="checkout-part-qty" style="font-size: 0.75rem;">Qty</label>
+                                            <input type="number" id="checkout-part-qty" class="form-control" min="1" value="1">
+                                        </div>
+                                        <button type="button" class="btn btn-secondary" id="btn-add-to-cart" style="height: 42px;">
+                                            <i class="fa-solid fa-cart-plus"></i> Add
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Cart List -->
+                                <div class="cart-items-list" id="cart-items-container">
+                                    <p class="text-muted" style="text-align: center; margin: 40px 0; font-size: 0.88rem;" id="cart-empty-text">No items added to sale order yet.</p>
+                                    <!-- Dynamic items -->
+                                </div>
+                                
+                                <div class="cart-total-section">
+                                    <div class="cart-total-row grand">
+                                        <span>Total Amount:</span>
+                                        <span id="cart-grand-total">$0.00</span>
+                                    </div>
+                                    <button type="submit" class="btn btn-success" id="btn-checkout" style="width: 100%; height: 50px; font-size: 1rem;">
+                                        <i class="fa-solid fa-circle-check"></i> Complete Sale & Deduct Stock
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Orders History Ledger -->
+                        <div class="table-card" style="margin-bottom: 0;">
+                            <div class="table-header">
+                                <h2>Recent Sales Receipts</h2>
+                            </div>
+                            <div class="responsive-table">
+                                <table class="table" id="orders-history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Total Price</th>
+                                            <th>Date</th>
+                                            <th style="text-align: right;">Receipt</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic Orders list -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. SUPPLIERS TAB -->
+                <section class="tab-content" id="tab-suppliers">
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 24px;">
+                        <button class="btn btn-primary" id="btn-add-supplier">
+                            <i class="fa-solid fa-plus"></i> Add New Supplier
+                        </button>
+                    </div>
+                    <div class="supplier-grid" id="suppliers-container">
+                        <!-- Dynamic supplier cards -->
+                    </div>
+                </section>
+
+                <!-- 5. CATEGORIES TAB -->
+                <section class="tab-content" id="tab-categories">
+                    <div class="sales-layout">
+                        <!-- Categories Listing -->
+                        <div class="table-card" style="margin-bottom: 0;">
+                            <div class="table-header">
+                                <h2>Part Categories</h2>
+                            </div>
+                            <div class="responsive-table">
+                                <table class="table" id="categories-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Category Name</th>
+                                            <th>Description</th>
+                                            <th style="text-align: right;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic categories list -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Add Category Form -->
+                        <div class="table-card" style="margin-bottom: 0; height: fit-content;">
+                            <div class="table-header">
+                                <h2 id="category-form-title">Create New Category</h2>
+                            </div>
+                            <form id="category-form" style="margin-top: 15px;">
+                                <input type="hidden" id="category-id">
+                                <div class="form-group">
+                                    <label for="category-name">Category Name *</label>
+                                    <input type="text" id="category-name" class="form-control" placeholder="e.g. Ignition System" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="category-desc">Description</label>
+                                    <textarea id="category-desc" class="form-control" placeholder="Brief description of parts included under this category..."></textarea>
+                                </div>
+                                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                    <button type="submit" class="btn btn-primary" id="btn-category-save" style="flex-grow: 1;">
+                                        Save Category
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="btn-category-cancel" style="display: none;">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== DIALOG MODALS ==================== -->
+
+    <!-- A. ADD/EDIT SPARE PART MODAL -->
+    <div class="modal-overlay" id="modal-part">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="part-modal-title">Add New Spare Part</h2>
+                <button class="btn-close-modal" id="btn-close-part-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="part-form">
+                <div class="modal-body">
+                    <input type="hidden" id="part-id">
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="part-number">Part Number *</label>
+                            <input type="text" id="part-number" class="form-control" placeholder="e.g. BRK-PAD-BOS-05" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="part-name">Part Name *</label>
+                            <input type="text" id="part-name" class="form-control" placeholder="e.g. Front Brake Pads" required>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="part-category">Category *</label>
+                            <select id="part-category" class="form-control" required>
+                                <option value="">Select Category...</option>
+                                <!-- Dynamic options -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="part-supplier">Supplier</label>
+                            <select id="part-supplier" class="form-control">
+                                <option value="">Select Supplier...</option>
+                                <!-- Dynamic options -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="part-compatibility">Vehicle Compatibility</label>
+                        <input type="text" id="part-compatibility" class="form-control" placeholder="e.g. Toyota Corolla 2018-2022, Honda Civic 2019">
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label for="part-price">Price ($) *</label>
+                            <input type="number" id="part-price" class="form-control" step="0.01" min="0" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="part-stock">Stock Qty *</label>
+                            <input type="number" id="part-stock" class="form-control" min="0" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="part-threshold">Low Alert Threshold *</label>
+                            <input type="number" id="part-threshold" class="form-control" min="0" value="5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="part-desc">Description</label>
+                        <textarea id="part-desc" class="form-control" placeholder="Detailed technical specifications, shelf location details, etc."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-part">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Spare Part</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- B. ADJUST STOCK MODAL (QUICK ACTION) -->
+    <div class="modal-overlay" id="modal-stock-adjust">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Quick Stock Adjustment</h2>
+                <button class="btn-close-modal" id="btn-close-adjust-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="stock-adjust-form">
+                <div class="modal-body">
+                    <input type="hidden" id="adjust-part-id">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h3 id="adjust-part-name" style="font-family: var(--font-heading); font-size: 1.1rem;">Part Name</h3>
+                        <p class="text-muted" style="font-size: 0.8rem; margin-top: 4px;">Part No: <span id="adjust-part-number">ENG-01</span></p>
+                        <div style="font-size: 2.25rem; font-weight: 800; color: white; margin-top: 15px;" id="adjust-current-stock">10</div>
+                        <p class="text-muted" style="font-size: 0.85rem;">Current Stock Quantity</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adjust-quantity" style="text-align: center; display: block;">Adjustment Amount</label>
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-top: 10px;">
+                            <button type="button" class="btn btn-secondary" id="btn-adjust-minus" style="font-size: 1.2rem; width: 45px; height: 45px; padding: 0;">-</button>
+                            <input type="number" id="adjust-quantity" class="form-control" value="0" style="text-align: center; width: 100px; font-size: 1.25rem; font-weight: 700; height: 45px;" required>
+                            <button type="button" class="btn btn-secondary" id="btn-adjust-plus" style="font-size: 1.2rem; width: 45px; height: 45px; padding: 0;">+</button>
+                        </div>
+                        <span class="text-muted" style="display: block; text-align: center; font-size: 0.75rem; margin-top: 8px;">Use plus/minus buttons or type quantity directly (positive to add, negative to subtract)</span>
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content: center;">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-adjust">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- C. ADD/EDIT SUPPLIER MODAL -->
+    <div class="modal-overlay" id="modal-supplier">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="supplier-modal-title">Add New Supplier</h2>
+                <button class="btn-close-modal" id="btn-close-supplier-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="supplier-form">
+                <div class="modal-body">
+                    <input type="hidden" id="supplier-id">
+                    
+                    <div class="form-group">
+                        <label for="supplier-name">Supplier / Company Name *</label>
+                        <input type="text" id="supplier-name" class="form-control" placeholder="e.g. Apex Auto Distributors" required>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="supplier-contact">Contact Person</label>
+                            <input type="text" id="supplier-contact" class="form-control" placeholder="e.g. John Miller">
+                        </div>
+                        <div class="form-group">
+                            <label for="supplier-phone">Phone Number</label>
+                            <input type="text" id="supplier-phone" class="form-control" placeholder="e.g. +1-555-0145">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="supplier-email">Email Address</label>
+                        <input type="email" id="supplier-email" class="form-control" placeholder="e.g. sales@apexauto.com">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="supplier-address">Office / Warehouse Address</label>
+                        <textarea id="supplier-address" class="form-control" placeholder="e.g. 104 Main Street, Warehouse B, Detroit, MI"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-supplier">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Supplier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- D. VIEW INVOICE MODAL -->
+    <div class="modal-overlay" id="modal-invoice">
+        <div class="modal-box" style="max-width: 650px;">
+            <div class="modal-header">
+                <h2>Sales Transaction Invoice</h2>
+                <button class="btn-close-modal" id="btn-close-invoice-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="invoice-container" id="print-invoice-area">
+                    <div class="invoice-header">
+                        <div class="invoice-header-left">
+                            <h3>AUTOSPARES PRO LTD.</h3>
+                            <p>Vehicle Spare Parts Specialists</p>
+                        </div>
+                        <div class="invoice-header-right">
+                            <h2 style="font-family: var(--font-heading); color: white;">INVOICE</h2>
+                            <p>Invoice #: <span id="invoice-id">INV-000</span></p>
+                            <p>Date: <span id="invoice-date">29-06-2026</span></p>
+                        </div>
+                    </div>
+
+                    <div class="invoice-meta">
+                        <div>
+                            <p class="invoice-meta-label">Billed To:</p>
+                            <p id="invoice-cust-name" style="font-weight: 600; color: white;">Customer Name</p>
+                            <p id="invoice-cust-phone">Phone No.</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p class="invoice-meta-label">Issued By:</p>
+                            <p style="font-weight: 600; color: white;">AutoSpares Pro System</p>
+                            <p>Inventory POS Station 1</p>
+                        </div>
+                    </div>
+
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Spare Part Description</th>
+                                <th style="text-align: center;">Qty</th>
+                                <th style="text-align: right;">Unit Price</th>
+                                <th style="text-align: right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-items-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+
+                    <div class="invoice-total">
+                        Total Amount: <span id="invoice-grand-total" style="color: var(--success);">$0.00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-print-invoice">
+                    <i class="fa-solid fa-print"></i> Print Invoice
+                </button>
+                <button class="btn btn-primary" id="btn-close-invoice-view">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toasts -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- App JavaScript Logic -->
+    <script src="/js/app.js"></script>
+</body>
+</html>
